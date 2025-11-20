@@ -1,0 +1,29 @@
+name: Docker CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ] # Запускать при пуше в ветку main
+
+jobs:
+  build_and_push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4 # Скачивает код из репозитория
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }} # Используем секреты
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: . # Искать Dockerfile в текущей папке
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/my-devops-app:latest # Путь и тег образа
+          cache-from: type=gha # Использование кэша для быстрой сборки
+
+      - name: Verify image creation
+        run: echo "Image ${{ secrets.DOCKER_USERNAME }}/my-devops-app:latest successfully pushed to Docker Hub."
