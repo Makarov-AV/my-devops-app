@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # 1. Сервис приложения
+  web:
+    build: . # Использовать Dockerfile в текущей папке
+    image: my-app:v2
+    container_name: web_app_container
+    ports:
+      - "81:8000" # Проброс порта 80 хоста на 8000 контейнера
+    environment: # Передаем БД-креды в приложение
+      - DATABASE_URL=postgresql://user:password@db:5432/db_name
+    depends_on:
+      - db # Ждет, пока запустится БД
+
+  # 2. Сервис базы данных
+  db:
+    image: postgres:14-alpine # Легкий образ PostgreSQL
+    container_name: db_container
+    environment: # Эти переменные совпадают с DATABASE_URL выше
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=db_name
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/ # Сохраняем данные
+
+# 3. Раздел для постоянного хранения данных
+volumes:
+  postgres_data:
